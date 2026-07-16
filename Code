@@ -1,0 +1,97 @@
+const express = require("express");
+const cors = require("cors");
+
+const { Hoyolab, GenshinImpact } = require("hoyoapi");
+
+const app = express();
+
+app.use(cors());
+
+const PORT = 3000;
+
+
+// =======================
+// HOYOLAB COOKIE
+// =======================
+
+const cookie = {
+    ltuid: "private data",
+    ltoken: "private data",
+    account_id: "private data",
+};
+
+
+
+// =======================
+// HOYO API
+// =======================
+
+const hoyo = new Hoyolab({
+    cookie: cookie,
+    lang: "en-us"
+});
+
+
+//uid beállitasa
+const genshin = new GenshinImpact(hoyo);
+
+genshin.record.uid = "your uid";
+genshin.record.region = "os_euro";
+
+genshin.diary.uid = "your uid;
+genshin.diary.region = "os_euro";
+
+
+// =======================
+// GENSHIN ADATOK
+// =======================
+
+app.get("/genshin", async (req, res) => {
+
+    try {
+
+        const note = await genshin.dailyNote();
+
+
+        res.json({
+
+            resin: note.current_resin,
+            maxResin: note.max_resin,
+
+            resinRecovery:
+                note.resin_recovery_time,
+
+            daily:
+                note.finished_task_num,
+
+            dailyMax:
+                note.total_task_num,
+
+            expeditions:
+                note.expeditions ? note.expeditions.length : 0
+
+        });
+
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            error: error.message
+        });
+
+    }
+
+});
+
+
+// =======================
+// SZERVER
+// =======================
+
+app.listen(PORT, () => {
+
+    console.log("HoYo API fut a 3000 porton");
+
+});
