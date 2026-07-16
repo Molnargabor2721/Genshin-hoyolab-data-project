@@ -1,0 +1,1 @@
+# Genshin-hoyolab-data-project
